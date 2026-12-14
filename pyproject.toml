@@ -1,0 +1,154 @@
+[project]
+name = "textile"
+version = "0.1.0"
+description = "Textile • Modular AI Subsystem & Desktop Intelligence Engine"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "themazyworlds", email = "meerahemant9086@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "desktop-notifier>=6.3.0",
+    "dulwich>=1.2.22",
+    "keyring>=25.7.0",
+    "orjson>=3.13.0",
+    "platformdirs>=4.14.9",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "pyotp>=2.12.2",
+    "structlog>=26.1.0",
+    "tomli-w>=1.2.0",
+]
+classifiers = [
+    "Operating System :: POSIX :: Linux",
+    "Environment :: Console",
+    "Topic :: System :: Systems Administration",
+    "Programming Language :: Python :: 3.14",
+]
+
+[project.scripts]
+textile = "textile.daemon.server:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "ignore:'asyncio.DefaultEventLoopPolicy' is deprecated:DeprecationWarning",
+]
+
+[tool.uv.build-backend]
+source-include = ["tests/**", "AGENTS.md"]
+
+[dependency-groups]
+dev = [
+    "deptry>=0.25.1",
+    "hypothesis>=6.170.27",
+    "import-linter[ui]>=2.17",
+    "pip-audit>=2.10.1",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "refurb>=2.3.1",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # Pyflakes (unused imports & undefined names)
+    "I",      # isort
+    "UP",     # pyupgrade (modern Python syntax)
+    "BLE",    # blind-except
+    "S",      # flake8-bandit (security checks)
+    "PL",     # Pylint
+    "SIM",    # flake8-simplify
+    "ERA",    # eradicate (commented-out dead code)
+    "ARG",    # flake8-unused-arguments
+    "PIE",    # flake8-pie
+    "C901",   # mccabe cyclomatic complexity
+    "N",      # pep8-naming
+    "A",      # flake8-builtins (prevents shadowing built-in names)
+    "FURB",   # Refurb (modernizing & idiomatic Python)
+    "B",      # flake8-bugbear (likely bugs & design problems)
+    "RUF",    # Ruff-specific rules (modern idioms & subtle edge cases)
+    "PTH",    # flake8-use-pathlib (replaces os.path with modern pathlib)
+    "RET",    # flake8-return (cleaner, consistent return statements)
+    "PERF",   # Perflint (performance anti-patterns)
+    "C4",     # flake8-comprehensions (cleaner list/set/dict comprehensions)
+    "DTZ",    # flake8-datetimez (prevents naive datetime timezone bugs)
+    "FLY",    # flynt (f-string conversions)
+    "PGH",    # pygrep-hooks
+]
+ignore = [
+    "S603",    # subprocess-without-shell-equals-true
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S101",
+    "S108",
+    "ARG",
+    "PLC0415",
+    "PLR2004",
+    "PLR0913",
+    "PLR0915",
+    "E501",
+]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+typeCheckingMode = "standard"
+include = ["src", "tests"]
+pythonVersion = "3.14"
+pythonPlatform = "Linux"
+
+[[tool.pyright.executionEnvironments]]
+root = "tests"
+extraPaths = ["."]
+reportPrivateUsage = false
+reportPrivateImportUsage = false
+reportUnusedFunction = false
+
+[tool.refurb]
+enable_all = true
+python_version = "3.14"
+ignore = ["FURB120"]
+
+[tool.deptry]
+known_first_party = ["textile"]
+
+[tool.importlinter]
+root_packages = ["textile"]
+
+[[tool.importlinter.contracts]]
+name = "Core does not depend on daemon"
+type = "forbidden"
+source_modules = ["textile.core"]
+forbidden_modules = ["textile.daemon"]
+
+[[tool.importlinter.contracts]]
+name = "Loom stages do not depend on pipeline orchestrator"
+type = "forbidden"
+source_modules = [
+    "textile.core.loom.validate",
+    "textile.core.loom.authorize",
+    "textile.core.loom.dispatch",
+    "textile.core.loom.context",
+    "textile.core.loom.state",
+]
+forbidden_modules = [
+    "textile.core.loom.pipeline",
+]
+
